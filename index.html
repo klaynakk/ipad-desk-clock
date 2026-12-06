@@ -86,7 +86,7 @@
   #photoPage { background: #000; }
   .ph { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: contain;
     background-position: center; background-repeat: no-repeat; opacity: 0;
-    -webkit-transition: opacity 1.5s; transition: opacity 1.5s; }
+    -webkit-transition: opacity 1.2s ease-in-out; transition: opacity 1.2s ease-in-out; }
   .ph.show { opacity: 1; }
   .ph.blur { background-size: cover; -webkit-filter: blur(30px) brightness(0.45); filter: blur(30px) brightness(0.45); }
   .badge { position: absolute; right: 22px; bottom: 26px; font-size: 34px; font-weight: 300;
@@ -380,7 +380,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 // ---------- หน้าสไลด์รูปครอบครัว ----------
-var PH = { ids: [], order: [], pos: 0, listAt: 0, timer: null, front: 'A', busy: false, active: false };
+var PH = { ids: [], order: [], pos: 0, listAt: 0, timer: null, front: 'A', busy: false, active: false, shown: false };
 function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function photoNote(t) { $('phnote').innerHTML = t; $('phnote').style.display = t ? 'block' : 'none'; }
 function photoStart() {
@@ -411,15 +411,20 @@ function photoNext() {
     var img = new Image();
     img.onload = function () {
       if (!PH.active) return;
-      var nb = PH.front === 'A' ? 'B' : 'A';
-      var url = 'url("' + d.data + '")';
-      $('ph' + nb).style.backgroundImage = url; $('phbg' + nb).style.backgroundImage = url;
-      $('ph' + nb).className = 'ph show'; $('phbg' + nb).className = 'ph blur show';
-      $('ph' + PH.front).className = 'ph'; $('phbg' + PH.front).className = 'ph blur';
-      var old = PH.front; PH.front = nb;
-      // ล้างรูปเก่าออกจากหน่วยความจำหลังเฟดเสร็จ
-      setTimeout(function () { if (PH.front !== old) { $('ph' + old).style.backgroundImage = 'none'; $('phbg' + old).style.backgroundImage = 'none'; } }, 2000);
-      photoNote('');
+      var nb = PH.front === 'A' ? 'B' : 'A', old = PH.front, hadOld = !!PH.shown;
+      // 1) เฟดรูปเก่าออกจนจอมืด
+      $('ph' + old).className = 'ph'; $('phbg' + old).className = 'ph blur';
+      PH.shown = true;
+      setTimeout(function () {
+        if (!PH.active) return;
+        // 2) ล้างรูปเก่าออกจากหน่วยความจำ แล้วเฟดรูปใหม่เข้า
+        $('ph' + old).style.backgroundImage = 'none'; $('phbg' + old).style.backgroundImage = 'none';
+        var url = 'url("' + d.data + '")';
+        $('ph' + nb).style.backgroundImage = url; $('phbg' + nb).style.backgroundImage = url;
+        $('ph' + nb).className = 'ph show'; $('phbg' + nb).className = 'ph blur show';
+        PH.front = nb;
+        photoNote('');
+      }, hadOld ? 1300 : 0);
       PH.timer = setTimeout(photoNext, CONFIG.photoEverySec * 1000);
     };
     img.onerror = function () { PH.timer = setTimeout(photoNext, 5000); };
