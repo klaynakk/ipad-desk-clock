@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="นาฬิกา">
+<title>นาฬิกาตั้งโต๊ะ</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0d0f12; color: #e9ecef;
+    font-family: -apple-system, "Helvetica Neue", sans-serif; overflow: hidden;
+    -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  #wrap { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: -webkit-flex; display: flex;
+    padding: 28px 36px; box-sizing: border-box; }
+  #left { -webkit-flex: 1.25; flex: 1.25; display: -webkit-flex; display: flex; -webkit-flex-direction: column;
+    flex-direction: column; -webkit-justify-content: center; justify-content: center; }
+  #right { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; -webkit-flex-direction: column;
+    flex-direction: column; -webkit-justify-content: center; justify-content: center; padding-left: 32px;
+    border-left: 1px solid #23272e; }
+  #time { font-size: 150px; font-weight: 200; line-height: 1; letter-spacing: -4px; font-variant-numeric: tabular-nums; }
+  #sec { font-size: 48px; color: #6c757d; letter-spacing: 0; margin-left: 6px; }
+  #date { font-size: 30px; margin-top: 14px; color: #ced4da; }
+  #weather { margin-top: 36px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  #wicon { font-size: 64px; margin-right: 18px; }
+  #temp { font-size: 72px; font-weight: 300; }
+  #wdesc { margin-left: 22px; font-size: 20px; color: #adb5bd; line-height: 1.5; }
+  #wplace { font-size: 15px; color: #6c757d; margin-top: 8px; }
+  #mtitle { font-size: 26px; margin-bottom: 14px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { font-size: 16px; font-weight: 500; color: #868e96; padding-bottom: 8px; }
+  td { font-size: 22px; text-align: center; height: 46px; }
+  td.out { color: #3d434b; }
+  td.sun, th.sun { color: #e8818a; }
+  td.today span { display: inline-block; width: 40px; height: 40px; line-height: 40px; border-radius: 20px;
+    background: #f1c40f; color: #111; font-weight: 600; }
+  #dim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; opacity: 0;
+    pointer-events: none; -webkit-transition: opacity 2s; transition: opacity 2s; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="left">
+    <div id="time">--:--<span id="sec">--</span></div>
+    <div id="date">&nbsp;</div>
+    <div id="weather">
+      <div id="wicon">·</div>
+      <div id="temp">--°</div>
+      <div id="wdesc">กำลังโหลดสภาพอากาศ…</div>
+    </div>
+    <div id="wplace">&nbsp;</div>
+  </div>
+  <div id="right">
+    <div id="mtitle">&nbsp;</div>
+    <table id="cal"></table>
+  </div>
+</div>
+<div id="dim"></div>
+
+<script>
+// ---------- ตั้งค่า (แก้ได้ หรือส่งผ่าน URL เช่น ?lat=13.75&lon=100.5&place=กรุงเทพฯ) ----------
+var CONFIG = {
+  lat: 18.7883,            // เชียงใหม่
+  lon: 98.9853,
+  place: 'เชียงใหม่',
+  nightStart: 22,          // หรี่จอตั้งแต่ 22:00
+  nightEnd: 6,             // ถึง 06:00
+  nightDim: 0.65,          // ความมืดตอนกลางคืน (0–0.9)
+  weatherEveryMin: 15
+};
+
+(function readParams() {
+  var q = window.location.search.replace(/^\?/, '').split('&');
+  for (var i = 0; i < q.length; i++) {
+    var kv = q[i].split('=');
+    if (!kv[0]) continue;
+    var v = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
+    if (kv[0] === 'lat' || kv[0] === 'lon') CONFIG[kv[0]] = parseFloat(v);
+    if (kv[0] === 'place') CONFIG.place = v;
+  }
+})();
+
+var DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+var DAYS_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+var MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+  'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function $(id) { return document.getElementById(id); }
+
+// ---------- นาฬิกา ----------
+var lastDay = -1;
+function tick() {
+  var d = new Date();
+  $('time').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) +
+    '<span id="sec">' + pad(d.getSeconds()) + '</span>';
+  if (d.getDate() !== lastDay) {
+    lastDay = d.getDate();
+    $('date').innerHTML = 'วัน' + DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' +
+      MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+    drawCalendar(d);
+  }
+  var h = d.getHours();
+  var night = CONFIG.nightStart > CONFIG.nightEnd ?
+    (h >= CONFIG.nightStart || h < CONFIG.nightEnd) : (h >= CONFIG.nightStart && h < CONFIG.nightEnd);
+  $('dim').style.opacity = night ? CONFIG.nightDim : 0;
+  // ขยับตำแหน่งเล็กน้อยทุกชั่วโมง ลดการค้างภาพบนจอ
+  var shift = (h % 4) * 3;
+  $('wrap').style.webkitTransform = 'translate(' + shift + 'px,' + shift + 'px)';
+}
+
+// ---------- ปฏิทิน ----------
+function drawCalendar(today) {
+  var y = today.getFullYear(), m = today.getMonth();
+  $('mtitle').innerHTML = MONTHS[m] + ' ' + (y + 543);
+  var first = new Date(y, m, 1).getDay();
+  var daysIn = new Date(y, m + 1, 0).getDate();
+  var prevDays = new Date(y, m, 0).getDate();
+  var html = '<tr>';
+  for (var i = 0; i < 7; i++) html += '<th' + (i === 0 ? ' class="sun"' : '') + '>' + DAYS_SHORT[i] + '</th>';
+  html += '</tr>';
+  var cell = 0;
+  var rows = Math.ceil((first + daysIn) / 7);
+  for (var r = 0; r < rows; r++) {
+    html += '<tr>';
+    for (var c = 0; c < 7; c++, cell++) {
+      var n = cell - first + 1, cls = [], txt;
+      if (n < 1) { txt = prevDays + n; cls.push('out'); }
+      else if (n > daysIn) { txt = n - daysIn; cls.push('out'); }
+      else {
+        txt = n;
+        if (c === 0) cls.push('sun');
+        if (n === today.getDate()) cls.push('today');
+      }
+      html += '<td class="' + cls.join(' ') + '"><span>' + txt + '</span></td>';
+    }
+    html += '</tr>';
+  }
+  $('cal').innerHTML = html;
+}
+
+// ---------- สภาพอากาศ (Open-Meteo ไม่ต้องใช้ API key) ----------
+function wmo(code, isDay) {
+  if (code === 0) return [isDay ? '☀️' : '🌙', 'ท้องฟ้าแจ่มใส'];
+  if (code === 1 || code === 2) return [isDay ? '🌤' : '☁️', 'มีเมฆบางส่วน'];
+  if (code === 3) return ['☁️', 'เมฆมาก'];
+  if (code === 45 || code === 48) return ['🌫', 'มีหมอก'];
+  if (code >= 51 && code <= 57) return ['🌦', 'ฝนปรอย'];
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return ['🌧', 'ฝนตก'];
+  if (code >= 95) return ['⛈', 'พายุฝนฟ้าคะนอง'];
+  return ['🌡', ''];
+}
+
+function loadWeather() {
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon +
+    '&current=temperature_2m,relative_humidity_2m,weather_code,is_day' +
+    '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+  var x = new XMLHttpRequest();
+  x.open('GET', url, true);
+  x.timeout = 15000;
+  x.onload = function () {
+    try {
+      var j = JSON.parse(x.responseText);
+      var cur = j.current, w = wmo(cur.weather_code, cur.is_day === 1);
+      $('wicon').innerHTML = w[0];
+      $('temp').innerHTML = Math.round(cur.temperature_2m) + '°';
+      $('wdesc').innerHTML = w[1] + '<br>สูงสุด ' + Math.round(j.daily.temperature_2m_max[0]) +
+        '° · ต่ำสุด ' + Math.round(j.daily.temperature_2m_min[0]) + '°<br>ความชื้น ' +
+        cur.relative_humidity_2m + '%';
+      var d = new Date();
+      $('wplace').innerHTML = CONFIG.place + ' · อัปเดต ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    } catch (e) { weatherFail(); }
+  };
+  x.onerror = x.ontimeout = weatherFail;
+  x.send();
+}
+function weatherFail() {
+  $('wplace').innerHTML = CONFIG.place + ' · ยังดึงข้อมูลไม่ได้ จะลองใหม่อัตโนมัติ';
+}
+
+// ---------- เริ่มทำงาน ----------
+tick();
+setInterval(tick, 1000);
+loadWeather();
+setInterval(loadWeather, CONFIG.weatherEveryMin * 60 * 1000);
+// รีโหลดหน้าเองทุก 6 ชั่วโมง กันหน่วยความจำสะสมบนเครื่องแรมน้อย
+setTimeout(function () { window.location.reload(); }, 6 * 60 * 60 * 1000);
+</script>
+</body>
+</html>
