@@ -6,39 +6,101 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="นาฬิกา">
+<meta name="referrer" content="no-referrer">
 <title>นาฬิกาตั้งโต๊ะ</title>
 <style>
   html, body { margin: 0; padding: 0; height: 100%; background: #0d0f12; color: #e9ecef;
     font-family: -apple-system, "Helvetica Neue", sans-serif; overflow: hidden;
     -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   #wrap { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: -webkit-flex; display: flex;
-    padding: 28px 36px; box-sizing: border-box; }
-  #left { -webkit-flex: 1.25; flex: 1.25; display: -webkit-flex; display: flex; -webkit-flex-direction: column;
-    flex-direction: column; -webkit-justify-content: center; justify-content: center; }
+    padding: 24px 32px; box-sizing: border-box; }
+  #left { -webkit-flex: 1.15; flex: 1.15; display: -webkit-flex; display: flex; -webkit-flex-direction: column;
+    flex-direction: column; -webkit-justify-content: center; justify-content: center; min-width: 0; }
   #right { -webkit-flex: 1; flex: 1; display: -webkit-flex; display: flex; -webkit-flex-direction: column;
-    flex-direction: column; -webkit-justify-content: center; justify-content: center; padding-left: 32px;
-    border-left: 1px solid #23272e; }
-  #time { font-size: 150px; font-weight: 200; line-height: 1; letter-spacing: -4px; font-variant-numeric: tabular-nums; }
-  #sec { font-size: 48px; color: #6c757d; letter-spacing: 0; margin-left: 6px; }
-  #date { font-size: 30px; margin-top: 14px; color: #ced4da; }
-  #weather { margin-top: 36px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
-  #wicon { font-size: 64px; margin-right: 18px; }
-  #temp { font-size: 72px; font-weight: 300; }
-  #wdesc { margin-left: 22px; font-size: 20px; color: #adb5bd; line-height: 1.5; }
-  #wplace { font-size: 15px; color: #6c757d; margin-top: 8px; }
-  #mtitle { font-size: 26px; margin-bottom: 14px; text-align: center; }
+    flex-direction: column; -webkit-justify-content: center; justify-content: center; padding-left: 28px;
+    border-left: 1px solid #23272e; min-width: 0; }
+  #time { font-size: 138px; font-weight: 200; line-height: 1; letter-spacing: -4px; }
+  #sec { font-size: 44px; color: #6c757d; letter-spacing: 0; margin-left: 6px; }
+  #date { font-size: 28px; margin-top: 12px; color: #ced4da; }
+  #weather { margin-top: 26px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  #wicon { font-size: 56px; margin-right: 16px; }
+  #temp { font-size: 64px; font-weight: 300; }
+  #wdesc { margin-left: 20px; font-size: 18px; color: #adb5bd; line-height: 1.5; }
+  #wplace { font-size: 14px; color: #6c757d; margin-top: 6px; }
+  #today { margin-top: 22px; }
+  #today h3 { margin: 0 0 8px; font-size: 16px; font-weight: 500; color: #868e96; }
+  .trow { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+    font-size: 19px; padding: 6px 0; cursor: pointer; }
+  .trow .bar { width: 5px; height: 26px; border-radius: 3px; margin-right: 12px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .trow .tm { color: #adb5bd; width: 74px; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .trow .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .muted { color: #6c757d; font-size: 16px; }
+
+  #mhead { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 10px; }
+  #mtitle { font-size: 24px; }
+  .nav { font-size: 30px; color: #868e96; padding: 0 16px; cursor: pointer; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th { font-size: 16px; font-weight: 500; color: #868e96; padding-bottom: 8px; }
-  td { font-size: 22px; text-align: center; height: 46px; }
+  th { font-size: 15px; font-weight: 500; color: #868e96; padding-bottom: 6px; }
+  td { font-size: 20px; text-align: center; height: 54px; vertical-align: top; padding-top: 4px; cursor: pointer; }
   td.out { color: #3d434b; }
   td.sun, th.sun { color: #e8818a; }
-  td.today span { display: inline-block; width: 40px; height: 40px; line-height: 40px; border-radius: 20px;
-    background: #f1c40f; color: #111; font-weight: 600; }
+  td .n { display: inline-block; width: 34px; height: 34px; line-height: 34px; border-radius: 17px; }
+  td.hol .n { color: #ff6b6b; font-weight: 600; }
+  td.out.hol .n { color: #6b3a3a; }
+  .hname { font-size: 10px; line-height: 12px; color: #ffa8a8; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; padding: 0 2px; }
+  td.obs .hname { color: #ffe066; }
+  td.today .n { background: #f1c40f; color: #111; font-weight: 600; }
+  .dots { height: 8px; margin-top: 2px; line-height: 8px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 4px; margin: 0 1px; }
+  #legend { margin-top: 10px; font-size: 14px; color: #adb5bd; text-align: center; }
+  #legend span { margin: 0 8px; white-space: nowrap; }
+  #legend .dot { margin-right: 5px; }
+  #calstatus { font-size: 12px; color: #495057; text-align: center; margin-top: 6px; }
+
+  #modal { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.72);
+    display: none; z-index: 5; }
+  #sheet { position: absolute; top: 40px; bottom: 40px; left: 50%; width: 620px; margin-left: -310px;
+    background: #181b20; border-radius: 16px; padding: 22px 26px; box-sizing: border-box;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #sheet h2 { margin: 0 0 14px; font-size: 24px; font-weight: 500; padding-right: 50px; }
+  #close { position: absolute; top: 14px; right: 18px; font-size: 30px; color: #868e96; cursor: pointer; padding: 4px 10px; }
+  .ev { border-left: 5px solid #555; padding: 10px 14px; margin-bottom: 10px; background: #20242a;
+    border-radius: 0 10px 10px 0; cursor: pointer; }
+  .ev .t1 { font-size: 20px; }
+  .ev .t2 { font-size: 15px; color: #adb5bd; margin-top: 4px; }
+  .ev .more { display: none; font-size: 16px; color: #ced4da; margin-top: 10px; line-height: 1.5;
+    white-space: pre-wrap; word-wrap: break-word; -webkit-user-select: text; }
+  .ev.open .more { display: block; }
+
+  /* ---------- หลายหน้า + ปัดเปลี่ยนหน้า ---------- */
+  #pages { position: absolute; top: 0; left: 0; height: 100%; width: 200%;
+    -webkit-transition: -webkit-transform 0.35s ease-out; transition: transform 0.35s ease-out; }
+  .page { position: relative; float: left; width: 50%; height: 100%; overflow: hidden; }
+  #pdots { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; z-index: 4; pointer-events: none; }
+  #pdots span { display: inline-block; width: 7px; height: 7px; border-radius: 4px; margin: 0 5px; background: #343a40; }
+  #pdots span.on { background: #adb5bd; }
+
+  /* หน้าสไลด์รูป */
+  #photoPage { background: #000; }
+  .ph { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: contain;
+    background-position: center; background-repeat: no-repeat; opacity: 0;
+    -webkit-transition: opacity 1.5s; transition: opacity 1.5s; }
+  .ph.show { opacity: 1; }
+  .ph.blur { background-size: cover; -webkit-filter: blur(30px) brightness(0.45); filter: blur(30px) brightness(0.45); }
+  .badge { position: absolute; right: 22px; bottom: 26px; font-size: 34px; font-weight: 300;
+    text-shadow: 0 1px 8px rgba(0,0,0,0.9); z-index: 2; }
+  .note { position: absolute; top: 50%; left: 0; right: 0; margin-top: -40px; text-align: center;
+    color: #868e96; font-size: 18px; line-height: 1.6; padding: 0 60px; z-index: 2; }
+
   #dim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; opacity: 0;
-    pointer-events: none; -webkit-transition: opacity 2s; transition: opacity 2s; }
+    pointer-events: none; z-index: 9; -webkit-transition: opacity 2s; transition: opacity 2s; }
 </style>
 </head>
 <body>
+<div id="pages">
+<div class="page" id="clockPage">
 <div id="wrap">
   <div id="left">
     <div id="time">--:--<span id="sec">--</span></div>
@@ -49,24 +111,40 @@
       <div id="wdesc">กำลังโหลดสภาพอากาศ…</div>
     </div>
     <div id="wplace">&nbsp;</div>
+    <div id="today"></div>
   </div>
   <div id="right">
-    <div id="mtitle">&nbsp;</div>
+    <div id="mhead">
+      <div class="nav" id="prev">‹</div>
+      <div id="mtitle">&nbsp;</div>
+      <div class="nav" id="next">›</div>
+    </div>
     <table id="cal"></table>
+    <div id="legend"></div>
+    <div id="calstatus"></div>
   </div>
 </div>
+</div>
+<div class="page" id="photoPage">
+  <div class="ph blur" id="phbgA"></div><div class="ph blur" id="phbgB"></div>
+  <div class="ph" id="phA"></div><div class="ph" id="phB"></div>
+  <div class="note" id="phnote">กำลังโหลดรูป…</div>
+  <div class="badge" id="phclock"></div>
+</div>
+</div>
+<div id="pdots"><span class="on"></span><span></span></div>
+<div id="modal"><div id="sheet"><div id="close">✕</div><h2 id="mdate"></h2><div id="mlist"></div></div></div>
 <div id="dim"></div>
 
 <script>
-// ---------- ตั้งค่า (แก้ได้ หรือส่งผ่าน URL เช่น ?lat=13.75&lon=100.5&place=กรุงเทพฯ) ----------
+// ---------- ตั้งค่า (ส่งผ่าน URL ได้: ?lat=..&lon=..&place=..&api=..&key=..) ----------
 var CONFIG = {
-  lat: 18.7883,            // เชียงใหม่
-  lon: 98.9853,
-  place: 'เชียงใหม่',
-  nightStart: 22,          // หรี่จอตั้งแต่ 22:00
-  nightEnd: 6,             // ถึง 06:00
-  nightDim: 0.65,          // ความมืดตอนกลางคืน (0–0.9)
-  weatherEveryMin: 15
+  lat: 18.7883, lon: 98.9853, place: 'เชียงใหม่',
+  api: '',               // URL ของ Apps Script (ลงท้าย /exec) ใส่ผ่าน URL เท่านั้น
+  key: '',               // รหัสลับ ใส่ผ่าน URL เท่านั้น อย่าเขียนลงไฟล์นี้ (repo เป็นสาธารณะ)
+  nightStart: 22, nightEnd: 6, nightDim: 0.65,
+  weatherEveryMin: 15, eventsEveryMin: 10,
+  photoEverySec: 30      // เปลี่ยนรูปทุกกี่วินาที (ส่งผ่าน URL ได้: &photo=20)
 };
 
 (function readParams() {
@@ -76,7 +154,8 @@ var CONFIG = {
     if (!kv[0]) continue;
     var v = decodeURIComponent((kv[1] || '').replace(/\+/g, ' '));
     if (kv[0] === 'lat' || kv[0] === 'lon') CONFIG[kv[0]] = parseFloat(v);
-    if (kv[0] === 'place') CONFIG.place = v;
+    if (kv[0] === 'place' || kv[0] === 'api' || kv[0] === 'key') CONFIG[kv[0]] = v;
+    if (kv[0] === 'photo') CONFIG.photoEverySec = Math.max(5, parseInt(v, 10) || 30);
   }
 })();
 
@@ -87,6 +166,23 @@ var MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีน
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function plain(html) { // คำอธิบายจาก Google อาจมี HTML: แปลงเป็นข้อความล้วน
+  return String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n')
+    .replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+}
+function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function hm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+// ---------- สถานะ ----------
+var now0 = new Date();
+var view = { y: now0.getFullYear(), m: now0.getMonth() };
+var EVENTS = [], BYDAY = {}, LEGEND = [];
+var viewTimer = null, modalTimer = null;
 
 // ---------- นาฬิกา ----------
 var lastDay = -1;
@@ -98,48 +194,275 @@ function tick() {
     lastDay = d.getDate();
     $('date').innerHTML = 'วัน' + DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' +
       MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543);
-    drawCalendar(d);
+    view.y = d.getFullYear(); view.m = d.getMonth();
+    drawCalendar();
+    loadEvents();
   }
+  if (d.getSeconds() === 0) drawToday();
+  $('phclock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes());
   var h = d.getHours();
   var night = CONFIG.nightStart > CONFIG.nightEnd ?
     (h >= CONFIG.nightStart || h < CONFIG.nightEnd) : (h >= CONFIG.nightStart && h < CONFIG.nightEnd);
   $('dim').style.opacity = night ? CONFIG.nightDim : 0;
-  // ขยับตำแหน่งเล็กน้อยทุกชั่วโมง ลดการค้างภาพบนจอ
   var shift = (h % 4) * 3;
   $('wrap').style.webkitTransform = 'translate(' + shift + 'px,' + shift + 'px)';
 }
 
 // ---------- ปฏิทิน ----------
-function drawCalendar(today) {
-  var y = today.getFullYear(), m = today.getMonth();
+function drawCalendar() {
+  var y = view.y, m = view.m, today = new Date();
   $('mtitle').innerHTML = MONTHS[m] + ' ' + (y + 543);
   var first = new Date(y, m, 1).getDay();
   var daysIn = new Date(y, m + 1, 0).getDate();
-  var prevDays = new Date(y, m, 0).getDate();
   var html = '<tr>';
   for (var i = 0; i < 7; i++) html += '<th' + (i === 0 ? ' class="sun"' : '') + '>' + DAYS_SHORT[i] + '</th>';
   html += '</tr>';
-  var cell = 0;
-  var rows = Math.ceil((first + daysIn) / 7);
+  var rows = Math.ceil((first + daysIn) / 7), cell = 0;
   for (var r = 0; r < rows; r++) {
     html += '<tr>';
     for (var c = 0; c < 7; c++, cell++) {
-      var n = cell - first + 1, cls = [], txt;
-      if (n < 1) { txt = prevDays + n; cls.push('out'); }
-      else if (n > daysIn) { txt = n - daysIn; cls.push('out'); }
-      else {
-        txt = n;
-        if (c === 0) cls.push('sun');
-        if (n === today.getDate()) cls.push('today');
-      }
-      html += '<td class="' + cls.join(' ') + '"><span>' + txt + '</span></td>';
+      var d = new Date(y, m, cell - first + 1);
+      var cls = [];
+      if (d.getMonth() !== m) cls.push('out');
+      else if (c === 0) cls.push('sun');
+      if (dayKey(d) === dayKey(today)) cls.push('today');
+      var evs = BYDAY[dayKey(d)] || [], off = false, label = '';
+      for (var k = 0; k < evs.length; k++) if (evs[k].off) off = true;
+      if (evs.length) { label = evs[0].title; for (var k2 = 0; k2 < evs.length; k2++) if (evs[k2].off) { label = evs[k2].title; break; } }
+      if (off) cls.push('hol'); else if (evs.length) cls.push('obs');
+      html += '<td class="' + cls.join(' ') + '" data-k="' + dayKey(d) + '" data-t="' + d.getTime() + '">' +
+        '<span class="n">' + d.getDate() + '</span><div class="hname">' + (label ? esc(label) : '&nbsp;') + '</div></td>';
     }
     html += '</tr>';
   }
   $('cal').innerHTML = html;
+  var lg = '';
+  for (var j = 0; j < LEGEND.length; j++)
+    lg += '<span><span class="dot" style="background:' + esc(LEGEND[j].color) + '"></span>' + esc(LEGEND[j].name) + '</span>';
+  $('legend').innerHTML = lg;
 }
 
-// ---------- สภาพอากาศ (Open-Meteo ไม่ต้องใช้ API key) ----------
+function indexEvents(list) {
+  BYDAY = {};
+  for (var i = 0; i < list.length; i++) {
+    var e = list[i];
+    var s = new Date(e.start), last = new Date(Math.max(e.start, e.end - 1));
+    var d = new Date(s.getFullYear(), s.getMonth(), s.getDate());
+    var guard = 0;
+    while (d <= last && guard++ < 62) {
+      var k = dayKey(d);
+      (BYDAY[k] = BYDAY[k] || []).push(e);
+      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    }
+  }
+}
+
+function timeLabel(e, dayTime) {
+  if (e.allDay) return 'ทั้งวัน';
+  var ds = new Date(dayTime), de = new Date(dayTime); de.setDate(de.getDate() + 1);
+  var a = e.start < ds.getTime() ? '…' : hm(e.start);
+  var b = e.end > de.getTime() ? '…' : hm(e.end);
+  return a + '–' + b;
+}
+
+var MON_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var UPCOMING = [];
+function drawToday() { // แสดงวันหยุดที่จะถึง
+  var box = $('today');
+  if (!CONFIG.api || !CONFIG.key) { box.innerHTML = ''; return; }
+  var t = new Date(), todayStart = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+  var list = UPCOMING.filter(function (e) { return e.off && e.end > todayStart; });
+  var html = '<h3>วันหยุดที่จะถึง</h3>';
+  if (!list.length) html += '<div class="muted">ยังไม่มีข้อมูลวันหยุด</div>';
+  for (var i = 0; i < list.length && i < 4; i++) {
+    var e = list[i], d = new Date(Math.max(e.start, todayStart));
+    var days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - todayStart) / 86400000);
+    html += '<div class="trow" data-day="' + d.getTime() + '"><div class="bar" style="background:' + esc(e.color) + '"></div>' +
+      '<div class="tm" style="width:118px">' + DAYS_SHORT[d.getDay()] + ' ' + d.getDate() + ' ' + MON_SHORT[d.getMonth()] + '</div>' +
+      '<div class="tt">' + esc(e.title) + ' <span class="muted">· ' + (days === 0 ? 'วันนี้' : days === 1 ? 'พรุ่งนี้' : 'อีก ' + days + ' วัน') + '</span></div></div>';
+  }
+  box.innerHTML = html;
+}
+
+// ---------- หน้ารายละเอียดของวัน ----------
+function openDay(k, dayTime) {
+  var d = new Date(dayTime), evs = BYDAY[k] || [];
+  $('mdate').innerHTML = 'วัน' + DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+  var html = '';
+  if (!CONFIG.api || !CONFIG.key) html = '<div class="muted">ยังไม่ได้เชื่อม Apps Script (ต้องใส่ api และ key ใน URL)</div>';
+  else if (!evs.length) html = '<div class="muted">ไม่ใช่วันหยุดหรือวันสำคัญ</div>';
+  for (var i = 0; i < evs.length; i++) {
+    var e = evs[i], more = '';
+    if (e.location) more += '📍 ' + esc(e.location) + '\n';
+    var p = plain(e.desc);
+    if (p) more += (more ? '\n' : '') + esc(p);
+    if (!more) more = '<span class="muted">ไม่มีรายละเอียดเพิ่มเติม</span>';
+    html += '<div class="ev" style="border-left-color:' + esc(e.color) + '">' +
+      '<div class="t1">' + esc(e.title) + '</div>' +
+      '<div class="t2">' + esc(e.who) + (p ? ' · แตะเพื่อดูรายละเอียด' : '') + '</div>' +
+      '<div class="more">' + more + '</div></div>';
+  }
+  $('mlist').innerHTML = html;
+  $('sheet').scrollTop = 0;
+  $('modal').style.display = 'block';
+  bumpModal();
+}
+function closeModal() { $('modal').style.display = 'none'; clearTimeout(modalTimer); }
+function bumpModal() { clearTimeout(modalTimer); modalTimer = setTimeout(closeModal, 90 * 1000); }
+
+// ---------- โหลดวันหยุด (JSONP เพื่อให้ทำงานบน Safari รุ่นเก่า) ----------
+var reqSeq = 0;
+// เรียก Apps Script แบบ JSONP: cb(err, data)
+function api(params, cb, timeoutMs) {
+  var name = 'cb' + (++reqSeq) + '_' + new Date().getTime(), done = false;
+  var s = document.createElement('script');
+  function cleanup() { try { delete window[name]; } catch (e) { window[name] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+  window[name] = function (data) { if (done) return; done = true; cleanup(); cb(null, data); };
+  s.onerror = function () { if (!done) { done = true; cleanup(); cb('network'); } };
+  setTimeout(function () { if (!done) { done = true; window[name] = function () {}; if (s.parentNode) s.parentNode.removeChild(s); cb('timeout'); } }, timeoutMs || 30000);
+  var q = 'key=' + encodeURIComponent(CONFIG.key) + '&callback=' + name;
+  for (var k in params) if (params.hasOwnProperty(k)) q += '&' + k + '=' + encodeURIComponent(params[k]);
+  s.src = CONFIG.api + (CONFIG.api.indexOf('?') < 0 ? '?' : '&') + q;
+  document.body.appendChild(s);
+}
+
+function loadEvents() {
+  if (!CONFIG.api || !CONFIG.key) {
+    $('calstatus').innerHTML = 'ยังไม่ได้เชื่อมข้อมูลวันหยุด';
+    return;
+  }
+  var y = view.y, m = view.m;
+  api({ y: y, m: m }, function (err, data) {
+    if (err) { $('calstatus').innerHTML = 'โหลดวันหยุดไม่สำเร็จ จะลองใหม่อัตโนมัติ'; return; }
+    if (!data || data.error) { $('calstatus').innerHTML = 'เชื่อมปฏิทินไม่ได้ (ตรวจ key)'; return; }
+    if (y !== view.y || m !== view.m) return;
+    EVENTS = data.events || []; LEGEND = data.legend || [];
+    var tn = new Date(); if (y === tn.getFullYear() && m === tn.getMonth()) UPCOMING = EVENTS;
+    indexEvents(EVENTS); drawCalendar(); drawToday();
+    var u = new Date(data.updated || new Date().getTime());
+    $('calstatus').innerHTML = 'อัปเดตวันหยุด ' + pad(u.getHours()) + ':' + pad(u.getMinutes()) +
+      (data.errors && data.errors.length ? ' · เปิดไม่ได้: ' + esc(data.errors.join(', ')) : '');
+  });
+}
+
+// ---------- เปลี่ยนหน้าด้วยการปัด ----------
+var PAGES = ['clock', 'photo'], page = 0;
+function goPage(n) {
+  n = Math.max(0, Math.min(PAGES.length - 1, n));
+  if (n === page) return;
+  var old = PAGES[page]; page = n;
+  $('pages').style.webkitTransform = 'translate3d(' + (-100 / PAGES.length * n) + '%,0,0)';
+  $('pages').style.transform = 'translate3d(' + (-100 / PAGES.length * n) + '%,0,0)';
+  var dots = $('pdots').getElementsByTagName('span');
+  for (var i = 0; i < dots.length; i++) dots[i].className = i === n ? 'on' : '';
+  if (old === 'photo') photoStop();
+  if (PAGES[n] === 'photo') photoStart();
+}
+var tx = null, ty = 0;
+document.addEventListener('touchstart', function (e) {
+  if ($('modal').style.display === 'block' || e.touches.length !== 1) { tx = null; return; }
+  tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchmove', function (e) {
+  // กันหน้าเว็บเด้ง ยกเว้นเลื่อนอ่านในหน้ารายละเอียด
+  if (!findUp(e.target, function (n) { return n.id === 'sheet'; })) e.preventDefault();
+}, { passive: false });
+document.addEventListener('touchend', function (e) {
+  if (tx === null) return;
+  var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+  tx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) goPage(page + (dx < 0 ? 1 : -1));
+}, { passive: true });
+// ปุ่มลูกศรบนคีย์บอร์ด (ไว้ทดสอบบนคอมพิวเตอร์)
+document.addEventListener('keydown', function (e) {
+  if (e.keyCode === 39) goPage(page + 1);
+  if (e.keyCode === 37) goPage(page - 1);
+});
+
+// ---------- หน้าสไลด์รูปครอบครัว ----------
+var PH = { ids: [], order: [], pos: 0, listAt: 0, timer: null, front: 'A', busy: false, active: false };
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function photoNote(t) { $('phnote').innerHTML = t; $('phnote').style.display = t ? 'block' : 'none'; }
+function photoStart() {
+  PH.active = true;
+  if (!CONFIG.api || !CONFIG.key) { photoNote('ยังไม่ได้เชื่อม Apps Script (ต้องใส่ api และ key ใน URL)'); return; }
+  if (!PH.ids.length || new Date().getTime() - PH.listAt > 60 * 60 * 1000) {
+    if (!PH.ids.length) photoNote('กำลังโหลดรายการรูป…');
+    api({ action: 'photos' }, function (err, d) {
+      if (!PH.active) return;
+      if (err || !d || d.error || !d.photos) { photoNote('โหลดรายการรูปไม่ได้' + (d && d.error ? ' (' + esc(d.error) + ')' : '') + '<br>จะลองใหม่อัตโนมัติ'); PH.timer = setTimeout(photoStart, 60000); return; }
+      if (!d.photos.length) { photoNote('ยังไม่มีรูปในโฟลเดอร์'); return; }
+      PH.ids = d.photos; PH.order = shuffle(d.photos.slice()); PH.pos = 0; PH.listAt = new Date().getTime();
+      photoNext();
+    }, 120000);
+  } else photoNext();
+}
+function photoStop() { PH.active = false; clearTimeout(PH.timer); }
+function photoNext() {
+  clearTimeout(PH.timer);
+  if (!PH.active || PH.busy) return;
+  if (PH.pos >= PH.order.length) { PH.order = shuffle(PH.ids.slice()); PH.pos = 0; }
+  var id = PH.order[PH.pos++];
+  PH.busy = true;
+  api({ action: 'photo', id: id }, function (err, d) {
+    PH.busy = false;
+    if (!PH.active) return;
+    if (err || !d || !d.data) { PH.timer = setTimeout(photoNext, 5000); return; }
+    var img = new Image();
+    img.onload = function () {
+      if (!PH.active) return;
+      var nb = PH.front === 'A' ? 'B' : 'A';
+      var url = 'url("' + d.data + '")';
+      $('ph' + nb).style.backgroundImage = url; $('phbg' + nb).style.backgroundImage = url;
+      $('ph' + nb).className = 'ph show'; $('phbg' + nb).className = 'ph blur show';
+      $('ph' + PH.front).className = 'ph'; $('phbg' + PH.front).className = 'ph blur';
+      var old = PH.front; PH.front = nb;
+      // ล้างรูปเก่าออกจากหน่วยความจำหลังเฟดเสร็จ
+      setTimeout(function () { if (PH.front !== old) { $('ph' + old).style.backgroundImage = 'none'; $('phbg' + old).style.backgroundImage = 'none'; } }, 2000);
+      photoNote('');
+      PH.timer = setTimeout(photoNext, CONFIG.photoEverySec * 1000);
+    };
+    img.onerror = function () { PH.timer = setTimeout(photoNext, 5000); };
+    img.src = d.data;
+  }, 60000);
+}
+
+
+
+// ---------- การแตะ ----------
+function findUp(el, test) { while (el && el !== document.body) { if (test(el)) return el; el = el.parentNode; } return null; }
+$('cal').onclick = function (ev) {
+  var td = findUp(ev.target, function (n) { return n.tagName === 'TD'; });
+  if (td) openDay(td.getAttribute('data-k'), parseInt(td.getAttribute('data-t'), 10));
+};
+$('today').onclick = function (ev) {
+  var row = findUp(ev.target, function (n) { return n.getAttribute && n.getAttribute('data-day'); });
+  if (row) {
+    var d = new Date(parseInt(row.getAttribute('data-day'), 10));
+    var k = dayKey(d);
+    if (!BYDAY[k]) indexEvents(UPCOMING); // กรณีกำลังดูเดือนอื่นอยู่
+    openDay(k, new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime());
+  }
+};
+$('mlist').onclick = function (ev) {
+  var card = findUp(ev.target, function (n) { return n.className && /(^| )ev( |$)/.test(n.className); });
+  if (card) card.className = /open/.test(card.className) ? 'ev' : 'ev open';
+  bumpModal();
+};
+$('sheet').onclick = function (ev) { ev.stopPropagation(); bumpModal(); };
+$('modal').onclick = closeModal;
+$('close').onclick = function (ev) { ev.stopPropagation(); closeModal(); };
+function shiftMonth(n) {
+  var d = new Date(view.y, view.m + n, 1);
+  view.y = d.getFullYear(); view.m = d.getMonth();
+  BYDAY = {}; drawCalendar(); loadEvents();
+  clearTimeout(viewTimer);
+  viewTimer = setTimeout(function () { var t = new Date(); if (view.y !== t.getFullYear() || view.m !== t.getMonth()) { view.y = t.getFullYear(); view.m = t.getMonth(); drawCalendar(); loadEvents(); } }, 2 * 60 * 1000);
+}
+$('prev').onclick = function () { shiftMonth(-1); };
+$('next').onclick = function () { shiftMonth(1); };
+
+// ---------- สภาพอากาศ (Open-Meteo) ----------
 function wmo(code, isDay) {
   if (code === 0) return [isDay ? '☀️' : '🌙', 'ท้องฟ้าแจ่มใส'];
   if (code === 1 || code === 2) return [isDay ? '🌤' : '☁️', 'มีเมฆบางส่วน'];
@@ -150,7 +473,6 @@ function wmo(code, isDay) {
   if (code >= 95) return ['⛈', 'พายุฝนฟ้าคะนอง'];
   return ['🌡', ''];
 }
-
 function loadWeather() {
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon +
     '&current=temperature_2m,relative_humidity_2m,weather_code,is_day' +
@@ -165,25 +487,22 @@ function loadWeather() {
       $('wicon').innerHTML = w[0];
       $('temp').innerHTML = Math.round(cur.temperature_2m) + '°';
       $('wdesc').innerHTML = w[1] + '<br>สูงสุด ' + Math.round(j.daily.temperature_2m_max[0]) +
-        '° · ต่ำสุด ' + Math.round(j.daily.temperature_2m_min[0]) + '°<br>ความชื้น ' +
-        cur.relative_humidity_2m + '%';
+        '° · ต่ำสุด ' + Math.round(j.daily.temperature_2m_min[0]) + '°<br>ความชื้น ' + cur.relative_humidity_2m + '%';
       var d = new Date();
-      $('wplace').innerHTML = CONFIG.place + ' · อัปเดต ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      $('wplace').innerHTML = esc(CONFIG.place) + ' · อัปเดต ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     } catch (e) { weatherFail(); }
   };
   x.onerror = x.ontimeout = weatherFail;
   x.send();
 }
-function weatherFail() {
-  $('wplace').innerHTML = CONFIG.place + ' · ยังดึงข้อมูลไม่ได้ จะลองใหม่อัตโนมัติ';
-}
+function weatherFail() { $('wplace').innerHTML = esc(CONFIG.place) + ' · ยังดึงสภาพอากาศไม่ได้ จะลองใหม่อัตโนมัติ'; }
 
 // ---------- เริ่มทำงาน ----------
 tick();
 setInterval(tick, 1000);
 loadWeather();
 setInterval(loadWeather, CONFIG.weatherEveryMin * 60 * 1000);
-// รีโหลดหน้าเองทุก 6 ชั่วโมง กันหน่วยความจำสะสมบนเครื่องแรมน้อย
+setInterval(loadEvents, CONFIG.eventsEveryMin * 60 * 1000);
 setTimeout(function () { window.location.reload(); }, 6 * 60 * 60 * 1000);
 </script>
 </body>
